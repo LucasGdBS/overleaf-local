@@ -22,7 +22,7 @@ make logs-sync   # follow the sync container logs
 # Sync and upload
 make sync                        # download all Overleaf projects → projects/ (one-shot)
 make upload PATH_ARG=path/to/dir # pack a directory as a new Overleaf project
-make upload-template             # upload Template/ as "Template TCC CesarSchool"
+make upload-template             # upload templates/Template-tcc/ (TEMPLATE=dissertacao for the dissertation one)
 make cron-sync                   # start the sync container in background (syncs every 30 min)
 make zip PROJECT=name            # download one project as a zip
 make pdf PROJECT=name            # compile and download one project's PDF
@@ -33,7 +33,7 @@ To run a script directly inside the sync container (e.g. for debugging):
 
 ```bash
 docker compose run --rm sync python3 /repo/scripts/sync.py
-docker compose run --rm sync python3 /repo/scripts/upload.py /repo/Template --name "My Project"
+docker compose run --rm sync python3 /repo/scripts/upload.py /repo/templates/Template-tcc --name "My Project"
 ```
 
 ## Architecture
@@ -90,4 +90,4 @@ The `.env` file is gitignored; `.env.example` is the template.
 
 ### LaTeX template
 
-`Template/` contains a CesarSchool TCC template structured as `main.tex` + chapter/pretextual/postextual includes. Use `make upload-template` to push it into a running Overleaf instance.
+`templates/Template-tcc/` (CesarSchool TCC) and `templates/Template-dissertacao/` (dissertation, following the official CESAR "Trabalhos Acadêmicos" model) are both structured as `main.tex` + chapter/pretextual/postextual includes. Use `make upload-template [TEMPLATE=tcc|dissertacao]` to push one into a running Overleaf instance.
