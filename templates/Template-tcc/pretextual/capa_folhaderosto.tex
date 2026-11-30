@@ -38,8 +38,8 @@
 
   \vfill
 
-  % Título em negrito
-  {\normalsize\bfseries \imprimirtitulo}
+  % Título em negrito e subtítulo sem negrito (TÍTULO: SUBTÍTULO)
+  {\normalsize \imprimirtitulocompleto}
 
   \vfill
 
@@ -64,17 +64,17 @@
 \begin{folhaderosto}
   \begin{center}
     
-    % TODO: Mesmo logo da capa — mesmo arquivo, só muda o tamanho.
-    \includegraphics[width=2.5cm]{imagens/logo_cesarschool.png}\\
-    \vspace{1cm}
+    % Mesmo logo da capa, no mesmo tamanho.
+    \includegraphics[width=4cm]{imagens/logo_cesarschool.png}\\
+    \vspace{0.5cm}
 
     % Autor
     {\normalsize \MakeUppercase{\imprimirautor}}
 
     \vspace{2cm}
 
-    % Título em negrito
-    {\normalsize\bfseries \imprimirtitulo}
+    % Título em negrito e subtítulo sem negrito (TÍTULO: SUBTÍTULO)
+    {\normalsize \imprimirtitulocompleto}
 
     \vspace*{\fill}
 
@@ -88,6 +88,10 @@
 
       Orientação: \imprimirorientador.
     \end{minipage}
+    % O texto do preâmbulo vem do \preambulo{} no main.tex. Lá também há,
+    % comentado, o texto do template oficial da CESAR School como alternativa.
+    % Versão oficial da orientação (sem titulação):
+    %   Orientação: Prof(a). \imprimirorientador.
 
     \vspace*{\fill}
 

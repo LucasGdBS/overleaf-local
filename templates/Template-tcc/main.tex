@@ -78,10 +78,76 @@
 \renewcommand{\ABNTEXsectionfontsize}{\normalsize}
 
 \renewcommand{\ABNTEXsubsectionfont}{\fontfamily{phv}\selectfont}
-\renewcommand{\ABNTEXsubsectionfontsize}{\bfseries\normalsize}
+\renewcommand{\ABNTEXsubsectionfontsize}{\normalsize}  % terciária sem negrito (padrão CESAR)
 
 \renewcommand{\ABNTEXsubsubsectionfont}{\fontfamily{phv}\itshape\selectfont}
 \renewcommand{\ABNTEXsubsubsectionfontsize}{\normalsize}
+
+% --- AJUSTES DE LAYOUT DO TEMPLATE CESAR SCHOOL ---
+\usepackage{indentfirst}              % recua também o 1º parágrafo após títulos
+\setlength{\parindent}{1.25cm}        % recuo de primeira linha (ABNT / CESAR)
+\newlength{\recuotitulo}\setlength{\recuotitulo}{1.25cm}   % recuo dos títulos sem número
+\newlength{\numtitulo}\setlength{\numtitulo}{1.27cm}       % espaço do início do número até o título
+
+% Número do título numa "tabulação" de 1,27 cm (como no Word); se não couber, usa \quad.
+% Usa \hbox (sem argumento de letra) porque section=TITLE passa por \MakeTextUppercase.
+\newcommand{\numerotitulo}[1]{%
+  \leavevmode\setbox0\hbox{#1}%
+  \ifdim\wd0<\numtitulo\hbox to\numtitulo{#1\hfil}\else#1\quad\fi}
+\setsecnumformat{\numerotitulo{\csname the#1\endcsname}}
+
+\makeatletter
+% Capítulos numerados: número + tabulação (apêndices/anexos mantêm o padrão do abnTeX2)
+\renewcommand{\printchapternum}{%
+  \tocprintchapter
+  \setboolean{abntex@innonumchapter}{false}%
+  \chapnumfont
+  \ifthenelse{\boolean{abntex@apendiceousecao}}{%
+    \space\thechapter\space\tocinnonumchapter\ABNTEXcaptiondelim
+  }{\numerotitulo{\thechapter}}%
+}
+% Títulos sem número (Agradecimentos, Sumário, Listas, Referências...):
+% à esquerda, com recuo de parágrafo, em vez de centralizados
+\renewcommand{\printchaptertitle}[1]{%
+  \chaptitlefont
+  \ifthenelse{\boolean{abntex@innonumchapter}}{%
+    \raggedright\hspace*{\recuotitulo}\ABNTEXchapterupperifneeded{#1}%
+  }{%
+    \ifthenelse{\boolean{abntex@apendiceousecao}}{%
+      \centering\ABNTEXchapterupperifneeded{#1}%
+    }{%
+      \settowidth{\chapternamenumlength}{\printchaptername\printchapternum\afterchapternum}%
+      \parbox[t]{\columnwidth-\chapternamenumlength}{\ABNTEXchapterupperifneeded{#1}}%
+    }%
+  }%
+}
+% Título de Resumo/Abstract igual aos demais pré-textuais
+\newenvironment{titulopretextual}{\begin{flushleft}\hspace*{\recuotitulo}}{\end{flushleft}}
+\renewcommand{\absnamepos}{titulopretextual}
+\AtBeginDocument{\setlength{\absparindent}{\parindent}}
+
+% --- SUMÁRIO (igual ao template novo) ---
+%  nível 1: NEGRITO MAIÚSCULO | nível 2: MAIÚSCULO normal | nível 3: normal
+%  recuo hierárquico, número seguido do título, sem coluna fixa
+\settocpreprocessor{section}{%
+  \let\tempf@rtoc\f@rtoc
+  \def\f@rtoc{\texorpdfstring{\MakeTextUppercase{\tempf@rtoc}}{\tempf@rtoc}}}
+\renewcommand{\tocprintchapter}{\addtocontents{toc}{\cftsetindents{chapter}{0cm}{1.1em}}}
+\renewcommand{\tocprintchapternonum}{\addtocontents{toc}{\cftsetindents{chapter}{0cm}{0cm}}}
+\makeatother
+\cftsetindents{section}{0.63cm}{1.9em}
+\cftsetindents{subsection}{1.27cm}{2.7em}
+\cftsetindents{subsubsection}{1.9cm}{3.5em}
+\setlength{\cftbeforechapterskip}{0pt}
+\renewcommand{\cftsectionfont}{\normalfont}
+\renewcommand{\cftsectionpagefont}{\normalfont}
+\renewcommand{\cftsubsectionfont}{\normalfont}
+\renewcommand{\cftsubsectionpagefont}{\normalfont}
+\renewcommand{\cftsubsubsectionfont}{\normalfont}
+\renewcommand{\cftsubsubsectionpagefont}{\normalfont}
+\renewcommand{\cftsectiondotsep}{\cftdotsep}
+\renewcommand{\cftsubsectiondotsep}{\cftdotsep}
+\renewcommand{\cftsubsubsectiondotsep}{\cftdotsep}
 
 % --- MARGENS (norma ABNT: sup=3, inf=2, esq=3, dir=2) ---
 \usepackage[
@@ -226,9 +292,21 @@
 %  INFORMAÇÕES DO TRABALHO
 % =============================================================================
 
+% Subtítulo (o abnTeX2 não tem esse campo; definido aqui)
+\newcommand{\imprimirsubtitulo}{}
+\newcommand{\subtitulo}[1]{\renewcommand{\imprimirsubtitulo}{#1}}
+% Título em negrito + ": subtítulo" sem negrito (só se houver subtítulo)
+\newcommand{\imprimirtitulocompleto}{%
+  {\bfseries\imprimirtitulo}%
+  \if\relax\detokenize\expandafter{\imprimirsubtitulo}\relax\else: \imprimirsubtitulo\fi}
+
 % TODO: Título completo do seu TCC. Deve ser claro e descritivo.
 %       Exemplo: "Sistema de Recomendação de Filmes com Aprendizado de Máquina"
 \titulo{TODO: TÍTULO COMPLETO DO SEU TCC}
+
+% TODO: Subtítulo (opcional). Aparece após dois-pontos e sem negrito na capa
+%       e na folha de rosto: "TÍTULO: SUBTÍTULO". Deixe vazio {} se não houver.
+\subtitulo{TODO: SUBTÍTULO}
 
 % TODO: Seu nome completo, sem abreviações.
 %       Exemplo: "Maria Fernanda Costa Lima"
@@ -268,6 +346,17 @@
     TODO: [Nome completo da instituição], como requisito
     para obtenção do título de TODO: [Título obtido, ex: Bacharel em Ciências da Computação].
 }
+
+% ALTERNATIVA — texto do template oficial "TRABALHOS ACADÊMICOS" da CESAR School.
+% Para usar, comente o \preambulo acima e descomente este:
+% \preambulo{
+%     TODO: [Monografia] apresentada ao curso de TODO: [Graduação] em
+%     TODO: [curso] do Centro de Estudos e Sistemas Avançados do Recife --
+%     \mbox{CESAR} School, como requisito para a obtenção do título de
+%     TODO: [Bacharel] em TODO: [curso].
+% }
+% No template oficial a orientação é "Orientação: Prof(a). Nome", SEM titulação
+% (sem Dr., Dra., Me., Ma.). Ex.: \orientador{Prof. João da Silva}
 
 
 % =============================================================================
