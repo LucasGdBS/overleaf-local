@@ -147,7 +147,7 @@ Sobe `templates/Template-tcc/` como `"Template TCC CesarSchool"` ou `templates/T
 make upload PATH_ARG=projects/MeuProjeto
 
 # Subir um zip já pronto com nome personalizado
-docker compose run --rm sync python3 /repo/scripts/upload.py /repo/templates/Template-tcc/Template.zip --name "Meu Projeto"
+docker compose run --rm sync python3 /repo/scripts/upload.py /repo/templates/Template-tcc/Template_TCC.zip --name "Meu Projeto"
 ```
 
 ---
