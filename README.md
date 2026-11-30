@@ -131,13 +131,14 @@ Além do sync de download, é possível subir projetos locais para o Overleaf �
 
 O upload sempre cria um **projeto novo** no Overleaf (não sobrescreve um existente). O script empacota o diretório em zip e usa a mesma API interna que o Overleaf usa quando você arrasta um zip na interface web.
 
-### Subir o Template padrão
+### Subir um template
 
 ```bash
-make upload-template
+make upload-template                        # TCC (padrão)
+make upload-template TEMPLATE=dissertacao   # Dissertação
 ```
 
-Sobe a pasta `Template/` como um novo projeto chamado `"Template TCC CesarSchool"`.
+Sobe `templates/Template-tcc/` como `"Template TCC CesarSchool"` ou `templates/Template-dissertacao/` como `"Template Dissertação CesarSchool"`.
 
 ### Subir qualquer pasta ou zip
 
@@ -146,7 +147,7 @@ Sobe a pasta `Template/` como um novo projeto chamado `"Template TCC CesarSchool
 make upload PATH_ARG=projects/MeuProjeto
 
 # Subir um zip já pronto com nome personalizado
-docker compose run --rm sync python3 /repo/scripts/upload.py /repo/Template/Template.zip --name "Meu Projeto"
+docker compose run --rm sync python3 /repo/scripts/upload.py /repo/templates/Template-tcc/Template_TCC.zip --name "Meu Projeto"
 ```
 
 ---
@@ -166,7 +167,7 @@ docker compose run --rm sync python3 /repo/scripts/upload.py /repo/Template/Temp
 | `make push-sync`              | Instala hook de pre-push para sincronizar antes de cada push  |
 | `make cron-sync`              | Inicia o sync automático a cada 30 minutos em background      |
 | `make upload PATH_ARG=<path>` | Sobe um diretório ou zip como novo projeto no Overleaf        |
-| `make upload-template`        | Sobe o Template padrão para o Overleaf                        |
+| `make upload-template [TEMPLATE=tcc\|dissertacao]` | Sobe um template para o Overleaf (padrão: tcc) |
 | `make zip PROJECT=<nome>`     | Baixa o projeto do Overleaf como arquivo zip                  |
 | `make pdf PROJECT=<nome>`     | Compila e baixa o PDF do projeto do Overleaf                  |
 
@@ -187,7 +188,9 @@ docker compose run --rm sync python3 /repo/scripts/upload.py /repo/Template/Temp
 │   └── setup-push-sync.sh  # Instala o hook pre-push
 ├── config/
 │   └── mongodb-init-replica-set.js
-├── Template/               # Template LaTeX do TCC CesarSchool
+├── templates/
+│   ├── Template-tcc/           # Template LaTeX do TCC CesarSchool
+│   └── Template-dissertacao/   # Template LaTeX de dissertação (modelo oficial CESAR)
 ├── projects/               # Projetos espelhados do Overleaf (versionados)
 ├── data/                   # Dados persistentes dos containers (ignorado pelo git)
 ├── docker-compose.yml
